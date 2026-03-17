@@ -96,7 +96,10 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
                   multiline={true}
                 />
               ) : (
-                <p className="text-gray-700 text-justify whitespace-pre-line">{exp.descripcion}</p>
+                <p 
+                  className="text-gray-700 text-justify" 
+                  dangerouslySetInnerHTML={{ __html: exp.descripcion }}
+                />
               )}
             </div>
             {index === pageBreakIndex && (
@@ -195,7 +198,7 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
               {data.datos_personales.rol_profesional}
             </p>
             
-            <div className="grid grid-cols-2 gap-4 text-sm" style={{ color: 'var(--cv-secondary, #666666)' }}>
+            <div className="flex justify-between items-center text-sm" style={{ color: 'var(--cv-secondary, #666666)' }}>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4" />
                 <span>{data.datos_personales.telefono}</span>
@@ -204,6 +207,19 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
                 <Mail className="w-4 h-4" />
                 <span>{data.datos_personales.email}</span>
               </div>
+              {data.datos_personales.website && (
+                <div className="flex items-center gap-2">
+                  <a 
+                    href={data.datos_personales.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    style={{ textDecoration: 'none', color: 'inherit' }}
+                    className="hover:no-underline"
+                  >
+                    {data.datos_personales.website}
+                  </a>
+                </div>
+              )}
             </div>
             {data.datos_personales.linkedin && (
               <div className="flex items-center gap-2 text-sm mt-4" style={{ color: 'var(--cv-secondary, #666666)' }}>

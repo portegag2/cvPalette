@@ -6,17 +6,18 @@ export const pedroData = {
     "fecha_nacimiento": "21/05/1971",
     "ciudad": "Bilbao",
     "telefono": "620 527 022",
-    "email": "portegag2@gmail.com",
+    "email": "portegag2link@gmail.com",
     "linkedin": "https://www.linkedin.com/in/pedro-ortega-fullstack-senior/",
+    "website": "https://100-1.es",
     "foto": "fotoDNIPedroOrtegaCV-Palette.png"
   },
-  "perfil_profesional": "Ingeniero informático, 25 años en desarrollo, análisis y refactorización, tanto en proyectos de grandes cuentas, como Iberdrola (SIC/DELTA), Banesto, Gobierno Vasco, o en start-ups de plataformas web con necesidades globales, Full Stack. Para un mejor trabajo en equipo cuido la confianza —personal y en el código— a través de constancia, compromiso y comunicación clara. \n  En el ultimo año he realizado una formación intensiva para reciclarme en el Front, desarrollar con Agentes, la 'piscina' en 42 Urduliz y el uso intensivo de la IA con distintas herramientas de diseño y gestión para terminar con la construcción de automatizaciones.",
+  "perfil_profesional": "Ingeniero informático, 25 años en desarrollo, análisis y refactorización, tanto en proyectos de grandes cuentas, como Iberdrola (SIC/DELTA), Banesto, Gobierno Vasco, o en start-ups de plataformas web con necesidades globales, Full Stack. Para un mejor trabajo en equipo cuido la confianza —personal y en el código— a través de constancia, compromiso y comunicación clara. \n  En el último año he orientado mi evolución hacia el desarrollo de automatizaciones con IA y agentes, reforzando el área Front y trabajando con metodologías de aprendizaje intensivo como la “piscina” de 42 Urduliz.\n  He incorporado el uso práctico de herramientas de IA para diseño y desarrollo, aplicándolas a la construcción de soluciones reales de automatización.",
   "experiencia_laboral": [
     {
       "titulo": "Consultor / Desarrollador IA Agentes Automatización",
-      "entidad": "",
+      "entidad": "1•0•0~>1",
       "fecha": "10/2025 – actualidad",
-      "descripcion": "Desarrollo de automatizaciones mediante IA y agentes, aplicadas a procesos reales de negocio, con foco en fiabilidad y reducción del tiempo operativo en más de un 75%."
+      "descripcion": "Desarrollo de automatizaciones mediante IA y agentes, aplicadas a procesos reales de negocio, con foco en fiabilidad y reducción del tiempo operativo en más de un 75%. La web de este proyecto es: <a href='https://100-1.es' target='_blank'>100-1.es</a>"
     },
     {
       "titulo": "Analista Programador",
