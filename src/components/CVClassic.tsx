@@ -166,6 +166,41 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
     </section>
   );
 
+  const renderTeachingSection = () => (
+    <section className="mb-6">
+      <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
+        style={{
+          color: 'var(--cv-primary, #1a1a1a)',
+          borderColor: 'var(--cv-accent, #2563eb)'
+        }}
+      >
+        Experiencia Docente
+      </h2>
+      <div className="space-y-4">
+        {(data.experiencia_docente || []).map((exp: any, index: number) => (
+          <div key={index} className="border-l-2 border-gray-300 pl-4">
+            <div className="flex justify-between items-start mb-1">
+              <h3 className="font-bold text-gray-900">{exp.titulo}</h3>
+              <span className="text-sm text-gray-600 font-medium">{exp.fecha}</span>
+            </div>
+            {exp.entidad && <p className="text-gray-700 font-semibold mb-1">{exp.entidad}</p>}
+            {editable ? (
+              <InlineEdit
+                value={exp.descripcion}
+                onSave={(value) => onUpdate?.(`experiencia_docente[${index}].descripcion`, value)}
+                className="relative"
+                textClassName="text-gray-700 text-justify"
+                multiline={true}
+              />
+            ) : (
+              <p className="text-gray-700 text-justify whitespace-pre-line" dangerouslySetInnerHTML={{ __html: exp.descripcion }} />
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div 
       id="CvClassic"
@@ -288,11 +323,13 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
       {/* Experiencia y Formación en el orden especificado */}
       {styles.sectionOrder === "experience-first" ? (
         <>
+          {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
           {renderExperienceSection()}
           {renderEducationSection()}
         </>
       ) : (
         <>
+          {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
           {renderEducationSection()}
           {renderExperienceSection()}
         </>
@@ -312,6 +349,11 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
           <div key={index} className="space-y-2">
             <p><strong>Lenguajes de Programación:</strong> {skill.lenguaje_programacion}</p>
             <p><strong>Herramientas:</strong> {skill.herramientas}</p>
+            {Object.entries(skill).map(([key, value]) => {
+              if (key === "lenguaje_programacion" || key === "herramientas") return null;
+              if (typeof value !== "string" || !value.trim()) return null;
+              return <p key={key}><strong>{key}:</strong> {value}</p>;
+            })}
           </div>
         ))}
       </section>

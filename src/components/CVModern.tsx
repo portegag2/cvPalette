@@ -109,6 +109,49 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
     </section>
   );
 
+  const renderTeachingSection = () => (
+    <section className="mb-6">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-[1.125em] font-bold text-gray-800 flex items-center gap-2">
+          <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
+          <Briefcase className="w-5 h-5" />
+          Experiencia Docente
+        </h2>
+      </div>
+      <div className="space-y-4">
+        {(data.experiencia_docente || []).map((exp: any, index: number) => (
+          <div key={index} className="relative pl-6">
+            <div className="absolute left-0 top-2 w-3 h-3 bg-blue-600 rounded-full"></div>
+            <div className="absolute left-1.5 top-5 w-0.5 h-full bg-gray-300"></div>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="flex justify-between items-start mb-2">
+                <h3 className="text-[1em] font-bold text-gray-900">{exp.titulo}</h3>
+                {exp.fecha && (
+                  <span className="text-[0.75em] px-2 py-1 rounded"
+                    style={{ backgroundColor: 'var(--accent-color)', color: '#fff' }}>
+                    {exp.fecha}
+                  </span>
+                )}
+              </div>
+              {exp.entidad && <p className="text-[0.875em] text-gray-700 font-semibold mb-2">{exp.entidad}</p>}
+              {editable ? (
+                <InlineEdit
+                  value={exp.descripcion}
+                  onSave={(value) => onUpdate?.(`experiencia_docente[${index}].descripcion`, value)}
+                  className="relative"
+                  textClassName="text-[0.875em] text-gray-700 text-justify"
+                  multiline={true}
+                />
+              ) : (
+                <p className="text-[0.875em] text-gray-700 text-justify whitespace-pre-line">{exp.descripcion}</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div 
       id="CvModern"
@@ -179,27 +222,34 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
             </h2>
             <div className="space-y-3 text-[0.75em]">
               {data.habilidades_tecnicas.map((skill: any, index: number) => (
-                <div key={index}>
-                  <div className="mb-2">
-                    <h4 className="font-semibold text-gray-300 mb-1">Programación</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {skill.lenguaje_programacion.split(', ').map((tech: string, i: number) => (
-                        <span key={i} className="bg-blue-600 text-white px-2 py-1 rounded">
-                          {tech.trim()}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-300 mb-1">Herramientas</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {skill.herramientas.split(', ').map((tool: string, i: number) => (
-                        <span key={i} className="bg-gray-600 text-white px-2 py-1 rounded">
-                          {tool.trim()}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                <div key={index} className="space-y-3">
+                  {Object.entries(skill).map(([key, value]: [string, unknown]) => {
+                    if (typeof value !== "string" || !value.trim()) return null;
+                    const labels: Record<string, string> = {
+                      lenguaje_programacion: "Programación",
+                      herramientas: "Herramientas",
+                      "Herramientas IA": "Herramientas IA",
+                      "Metodologías": "Metodologías",
+                      "Ofimática y hojas de cálculo": "Ofimática y hojas de cálculo",
+                      "Automatizaciones": "Automatizaciones"
+                    };
+
+                    return (
+                      <div key={key}>
+                        <h4 className="font-semibold text-gray-300 mb-1">{labels[key] || key}</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {value.split(',').map((item: string, i: number) => {
+                            const trimmedItem = item.trim();
+                            return trimmedItem ? (
+                              <span key={i} className="bg-blue-600 text-white px-2 py-1 rounded">
+                                {trimmedItem}
+                              </span>
+                            ) : null;
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </div>
@@ -250,11 +300,13 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
           {/* Experiencia y Formación en el orden especificado */}
           {styles.sectionOrder === "experience-first" ? (
             <>
+              {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
               {renderExperienceSection()}
               {renderEducationSection()}
             </>
           ) : (
             <>
+              {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
               {renderEducationSection()}
               {renderExperienceSection()}
             </>

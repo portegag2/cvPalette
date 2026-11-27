@@ -11,7 +11,21 @@ export const pedroData = {
     "website": "https://100-1.es",
     "foto": "fotoDNIPedroOrtegaCV-Palette.png"
   },
-  "perfil_profesional": "Ingeniero informático, 25 años en desarrollo, análisis y refactorización, tanto en proyectos de grandes cuentas, como Iberdrola (SIC/DELTA), Banesto, Gobierno Vasco, o en start-ups de plataformas web con necesidades globales, Full Stack. Para un mejor trabajo en equipo cuido la confianza —personal y en el código— a través de constancia, compromiso y comunicación clara. \n  En el último año he orientado mi evolución hacia el desarrollo de automatizaciones con IA y agentes, reforzando el área Front y trabajando con metodologías de aprendizaje intensivo como la “piscina” de 42 Urduliz.\n  He incorporado el uso práctico de herramientas de IA para diseño y desarrollo, aplicándolas a la construcción de soluciones reales de automatización.",
+  "perfil_profesional": "Ingeniero informático, 25 años en desarrollo, análisis y refactorización, tanto en proyectos de grandes cuentas, como Iberdrola (SIC/DELTA), Banesto, Gobierno Vasco, o en start-ups de plataformas web con necesidades globales, Full Stack. Para un mejor trabajo en equipo cuido la confianza —personal y en el código— a través de constancia, compromiso y comunicación clara. \n  En el último año he orientado mi evolución hacia el desarrollo de automatizaciones con IA y agentes, reforzando el área Front y trabajando con metodologías de aprendizaje intensivo como la “piscina” de 42 Urduliz.\n  He incorporado el uso práctico de herramientas de IA para diseño y desarrollo, aplicándolas a la construcción de soluciones reales de automatización.\n También cuento con experiencia docente, impartiendo tres asignaturas universitarias en Academia Campus y dando clases particulares. Es un ámbito que me interesa especialmente y en el que me gustaría seguir desarrollándome profesionalmente.",
+  "experiencia_docente": [
+    {
+      "titulo": "Docente",
+      "entidad": "Academia Campus",
+      "fecha": "2001",
+      "descripcion": "Impartición de tres asignaturas de nivel universitario en academia de verano."
+    },
+    {
+      "titulo": "Profesor particular",
+      "entidad": "",
+      "fecha": "",
+      "descripcion": "Clases particulares de apoyo y refuerzo."
+    }
+  ],
   "experiencia_laboral": [
     {
       "titulo": "Consultor / Desarrollador IA Agentes Automatización",
@@ -75,7 +89,9 @@ export const pedroData = {
       "lenguaje_programacion": "PHP, MySQL, NATStar, HTML, JavaScript, React, TypeScript, Java, CSS",
       "herramientas": "Eclipse, Visual Studio Code, Git, Visual Studio, Cursor, WindSurf, n8n, Postman, Docker, XAMPP, ",
       "Herramientas IA": "Perplexity, Grok, chatGPT, Gemini, Copilot, Claude, NotebookLM, Figma, Lovable, CapCut, Trello, Notion...",
-      "Metodologías": "Agile, Scrum, Kanban"
+      "Metodologías": "Agile, Scrum, Kanban",
+      "Ofimática y hojas de cálculo": "Excel (fórmulas, gráficos y filtros), Google Sheets.",
+      "Automatizaciones": "Google Apps Script."
     }
   ],
   "idiomas": [

@@ -187,6 +187,52 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
     </section>
   );
 
+  const renderTeachingSection = () => (
+    <section className="mb-8">
+      <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Experiencia Docente</h2>
+      <div className="space-y-6">
+        {(data.experiencia_docente || []).map((exp: any, index: number) => (
+          <div key={index} className="relative border-b pb-2">
+            <div className="flex flex-wrap gap-2 items-center mb-1">
+              <span className="font-bold">
+                {editable ? (
+                  <InlineEdit value={exp.titulo} onSave={value => onUpdate?.(`experiencia_docente[${index}].titulo`, value)} className="inline-block" textClassName="font-bold" />
+                ) : exp.titulo}
+              </span>
+              {exp.fecha && (
+                <span className="text-sm text-gray-500">
+                  {editable ? (
+                    <InlineEdit value={exp.fecha} onSave={value => onUpdate?.(`experiencia_docente[${index}].fecha`, value)} className="inline-block" textClassName="text-sm text-gray-500" />
+                  ) : exp.fecha}
+                </span>
+              )}
+            </div>
+            {exp.entidad && (
+              <div className="mb-1">
+                <span className="font-semibold">
+                  {editable ? (
+                    <InlineEdit value={exp.entidad} onSave={value => onUpdate?.(`experiencia_docente[${index}].entidad`, value)} className="inline-block" textClassName="font-semibold" />
+                  ) : exp.entidad}
+                </span>
+              </div>
+            )}
+            {editable ? (
+              <InlineEdit
+                value={exp.descripcion}
+                onSave={value => onUpdate?.(`experiencia_docente[${index}].descripcion`, value)}
+                className="relative"
+                textClassName="text-gray-700 text-justify"
+                multiline={true}
+              />
+            ) : (
+              <p className="text-justify whitespace-pre-line">{exp.descripcion}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div 
       id="CvAts"
@@ -298,11 +344,13 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
       {/* Experiencia y Formación en el orden especificado */}
       {styles.sectionOrder === "experience-first" ? (
         <>
+          {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
           {renderExperienceSection()}
           {renderEducationSection()}
         </>
       ) : (
         <>
+          {(data.experiencia_docente?.length ?? 0) > 0 && renderTeachingSection()}
           {renderEducationSection()}
           {renderExperienceSection()}
         </>
@@ -319,6 +367,11 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
             <p><strong>Herramientas:</strong> {editable ? (
               <InlineEdit value={skill.herramientas} onSave={value => onUpdate?.(`habilidades_tecnicas[${index}].herramientas`, value)} className="inline-block" textClassName="" />
             ) : skill.herramientas}</p>
+            {Object.entries(skill).map(([key, value]) => {
+              if (key === "lenguaje_programacion" || key === "herramientas") return null;
+              if (typeof value !== "string" || !value.trim()) return null;
+              return <p key={key}><strong>{key}:</strong> {value}</p>;
+            })}
           </div>
         ))}
       </section>
