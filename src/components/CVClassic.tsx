@@ -108,7 +108,7 @@ const CVClassic = ({ data, lang = "es", onUpdate, onDeleteExperience, onRestoreE
                 />
               ) : (
                 <p 
-                  className="text-gray-700 text-justify" 
+                  className="text-gray-700 text-justify whitespace-pre-line" 
                   dangerouslySetInnerHTML={{ __html: exp.descripcion }}
                 />
               )}
