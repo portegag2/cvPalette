@@ -4,12 +4,17 @@ import { useState, useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import React from "react";
 import { getPhotoUrl } from "@/utils/photoImports";
+import { getLabels } from "@/constants/labels";
+import { SectionToggle, sectionClass, type SectionKey } from "@/components/ui/section-toggle";
+import type { CVLang } from "@/data/cvDataRegistry";
 
 interface CVClassicProps {
   data: any;
+  lang?: CVLang;
   onUpdate?: (field: string, value: string) => void;
   onDeleteExperience?: (index: number) => void;
   onRestoreExperiences?: () => void;
+  onToggleSection?: (key: SectionKey) => void;
   editable?: boolean;
   pageBreakIndex?: number;
   onPageBreakIndexChange?: (index: number) => void;
@@ -18,8 +23,13 @@ interface CVClassicProps {
   };
 }
 
-const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, editable, pageBreakIndex: propPageBreakIndex, onPageBreakIndexChange, styles = { sectionOrder: "experience-first" } }: CVClassicProps) => {
+const CVClassic = ({ data, lang = "es", onUpdate, onDeleteExperience, onRestoreExperiences, onToggleSection, editable, pageBreakIndex: propPageBreakIndex, onPageBreakIndexChange, styles = { sectionOrder: "experience-first" } }: CVClassicProps) => {
   const { isAuthenticated } = useAuth0();
+  const t = getLabels(lang);
+  const sc = (key: SectionKey) => sectionClass(data, key, editable);
+  const toggle = (key: SectionKey) => (
+    <SectionToggle sectionKey={key} data={data} editable={editable} onToggle={onToggleSection} lang={lang} />
+  );
   const [localPageBreakIndex, setLocalPageBreakIndex] = useState(2); // Default: after third experience (index 2)
   
   // Use prop if provided, otherwise use local state
@@ -47,7 +57,7 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
   };
   
   const renderExperienceSection = () => (
-    <section className="mb-6">
+    <section className={`mb-6 ${sc("experience")}`}>
       <div className="flex justify-between items-center border-b pb-1 mb-3">
         <h2 className="text-lg font-bold uppercase"
           style={{ 
@@ -55,17 +65,18 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
             borderColor: 'var(--cv-accent, #2563eb)'
           }}
         >
-          Experiencia Laboral
+          {t.experience}
+          {toggle("experience")}
         </h2>
         {editable && onRestoreExperiences && (
           <button
             onClick={onRestoreExperiences}
             className="flex items-center gap-1 text-sm transition-colors hover:text-[var(--cv-primary)]"
             style={{ color: 'var(--cv-accent, #2563eb)' }}
-            title="Restaurar experiencias"
+            title={t.restoreExperiences}
           >
             <RotateCcw className="w-4 h-4" />
-            Restaurar experiencias
+            {t.restoreExperiences}
           </button>
         )}
       </div>
@@ -133,14 +144,15 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
   );
 
   const renderEducationSection = () => (
-    <section className="mb-6">
+    <section className={`mb-6 ${sc("education")}`}>
       <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
         style={{ 
           color: 'var(--cv-primary, #1a1a1a)',
           borderColor: 'var(--cv-accent, #2563eb)'
         }}
       >
-        Formación
+        {t.education}
+        {toggle("education")}
       </h2>
       <div className="space-y-3">
         {data.formacion.map((edu: any, index: number) => (
@@ -167,14 +179,15 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
   );
 
   const renderTeachingSection = () => (
-    <section className="mb-6">
+    <section className={`mb-6 ${sc("teaching")}`}>
       <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
         style={{
           color: 'var(--cv-primary, #1a1a1a)',
           borderColor: 'var(--cv-accent, #2563eb)'
         }}
       >
-        Experiencia Docente
+        {t.teaching}
+        {toggle("teaching")}
       </h2>
       <div className="space-y-4">
         {(data.experiencia_docente || []).map((exp: any, index: number) => (
@@ -298,14 +311,15 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
       </header>
 
       {/* Resumen Profesional */}
-      <section className="mb-6">
+      <section className={`mb-6 ${sc("profile")}`}>
         <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
           style={{ 
             color: 'var(--cv-primary, #1a1a1a)',
             borderColor: 'var(--cv-accent, #2563eb)'
           }}
         >
-          Resumen Profesional
+          {t.summary}
+          {toggle("profile")}
         </h2>
         {editable ? (
           <InlineEdit
@@ -336,19 +350,20 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
       )}
 
       {/* Habilidades Técnicas */}
-      <section className="mb-6">
+      <section className={`mb-6 ${sc("skills")}`}>
         <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
           style={{ 
             color: 'var(--cv-primary, #1a1a1a)',
             borderColor: 'var(--cv-accent, #2563eb)'
           }}
         >
-          Habilidades Técnicas
+          {t.skills}
+          {toggle("skills")}
         </h2>
         {data.habilidades_tecnicas.map((skill: any, index: number) => (
           <div key={index} className="space-y-2">
-            <p><strong>Lenguajes de Programación:</strong> {skill.lenguaje_programacion}</p>
-            <p><strong>Herramientas:</strong> {skill.herramientas}</p>
+            <p><strong>{t.programmingLanguages}:</strong> {skill.lenguaje_programacion}</p>
+            <p><strong>{t.tools}:</strong> {skill.herramientas}</p>
             {Object.entries(skill).map(([key, value]) => {
               if (key === "lenguaje_programacion" || key === "herramientas") return null;
               if (typeof value !== "string" || !value.trim()) return null;
@@ -359,14 +374,15 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
       </section>
 
       {/* Idiomas */}
-      <section className="mb-6">
+      <section className={`mb-6 ${sc("languages")}`}>
         <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
           style={{ 
             color: 'var(--cv-primary, #1a1a1a)',
             borderColor: 'var(--cv-accent, #2563eb)'
           }}
         >
-          Idiomas
+          {t.languages}
+          {toggle("languages")}
         </h2>
         {data.idiomas.map((lang: any, index: number) => (
           <div key={index}>
@@ -379,14 +395,15 @@ const CVClassic = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, e
       <div className="page-break"></div>
       
       {/* Carta de Presentación - Siempre visible para editar, oculta en PDF si está vacía */}
-      <section className="mb-6 carta-presentacion-section" data-has-content={(data.carta_presentacion && data.carta_presentacion.trim() !== "") ? 'true' : 'false'}>
+      <section className={`mb-6 carta-presentacion-section ${sc("coverLetter")}`} data-has-content={(data.carta_presentacion && data.carta_presentacion.trim() !== "") ? 'true' : 'false'}>
         <h2 className="text-lg font-bold border-b pb-1 mb-3 uppercase"
           style={{ 
             color: 'var(--cv-primary, #1a1a1a)',
             borderColor: 'var(--cv-accent, #2563eb)'
           }}
         >
-          Carta Presentación
+          {t.coverLetter}
+          {toggle("coverLetter")}
         </h2>
         {editable ? (
           <InlineEdit

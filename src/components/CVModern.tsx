@@ -2,38 +2,49 @@ import { Mail, Phone, MapPin, User, Code, Briefcase, GraduationCap, Languages, E
 import InlineEdit from "@/components/ui/inline-edit";
 import { useAuth0 } from "@auth0/auth0-react";
 import { getPhotoUrl } from "@/utils/photoImports";
+import { getLabels } from "@/constants/labels";
+import { SectionToggle, sectionClass, type SectionKey } from "@/components/ui/section-toggle";
+import type { CVLang } from "@/data/cvDataRegistry";
 
 interface CVModernProps {
   data: any;
+  lang?: CVLang;
   onUpdate?: (field: string, value: string) => void;
   onDeleteExperience?: (index: number) => void;
   onRestoreExperiences?: () => void;
+  onToggleSection?: (key: SectionKey) => void;
   editable?: boolean;
   styles?: {
     sectionOrder: "experience-first" | "education-first";
   };
 }
 
-const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, editable, styles = { sectionOrder: "experience-first" } }: CVModernProps) => {
+const CVModern = ({ data, lang = "es", onUpdate, onDeleteExperience, onRestoreExperiences, onToggleSection, editable, styles = { sectionOrder: "experience-first" } }: CVModernProps) => {
   const { isAuthenticated } = useAuth0();
+  const t = getLabels(lang);
+  const sc = (key: SectionKey) => sectionClass(data, key, editable);
+  const toggle = (key: SectionKey) => (
+    <SectionToggle sectionKey={key} data={data} editable={editable} onToggle={onToggleSection} lang={lang} />
+  );
   
   const renderExperienceSection = () => (
-    <section className="mb-6">
+    <section className={`mb-6 ${sc("experience")}`}>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-[1.125em] font-bold text-gray-800 flex items-center gap-2">
           <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
           <Briefcase className="w-5 h-5" />
-          Experiencia Laboral
+          {t.experience}
+          {toggle("experience")}
         </h2>
         {editable && onRestoreExperiences && (
           <button
             onClick={onRestoreExperiences}
             className="flex items-center gap-1 text-sm transition-colors hover:text-[var(--cv-primary)]"
             style={{ color: 'var(--accent-color)' }}
-            title="Restaurar experiencias"
+            title={t.restoreExperiences}
           >
             <RotateCcw className="w-4 h-4" />
-            Restaurar experiencias
+            {t.restoreExperiences}
           </button>
         )}
       </div>
@@ -86,11 +97,12 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
   );
 
   const renderEducationSection = () => (
-    <section>
+    <section className={sc("education")}>
       <h2 className="text-[1.125em] font-bold text-gray-800 mb-4 flex items-center gap-2">
         <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
         <GraduationCap className="w-5 h-5" />
-        Formación
+        {t.education}
+        {toggle("education")}
       </h2>
       <div className="space-y-3">
         {data.formacion.map((edu: any, index: number) => (
@@ -110,12 +122,13 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
   );
 
   const renderTeachingSection = () => (
-    <section className="mb-6">
+    <section className={`mb-6 ${sc("teaching")}`}>
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-[1.125em] font-bold text-gray-800 flex items-center gap-2">
           <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
           <Briefcase className="w-5 h-5" />
-          Experiencia Docente
+          {t.teaching}
+          {toggle("teaching")}
         </h2>
       </div>
       <div className="space-y-4">
@@ -196,7 +209,7 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
           <div className="mb-6">
             <h2 className="text-[0.875em] font-bold mb-3 uppercase tracking-wide flex items-center gap-2" style={{ color: 'var(--accent-color)' }}>
               <User className="w-4 h-4" />
-              Contacto
+              {t.contact}
             </h2>
             <div className="space-y-2 text-[0.75em] text-[var(--cv-secondary)]">
               <div className="flex items-center gap-2">
@@ -215,10 +228,11 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
           </div>
 
           {/* Habilidades Técnicas */}
-          <div className="mb-6">
+          <div className={`mb-6 ${sc("skills")}`}>
             <h2 className="text-[0.875em] font-bold mb-3 text-blue-300 uppercase tracking-wide flex items-center gap-2">
               <Code className="w-4 h-4" />
-              Tecnologías
+              {t.technologies}
+              {toggle("skills")}
             </h2>
             <div className="space-y-3 text-[0.75em]">
               {data.habilidades_tecnicas.map((skill: any, index: number) => (
@@ -226,8 +240,8 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
                   {Object.entries(skill).map(([key, value]: [string, unknown]) => {
                     if (typeof value !== "string" || !value.trim()) return null;
                     const labels: Record<string, string> = {
-                      lenguaje_programacion: "Programación",
-                      herramientas: "Herramientas",
+                      lenguaje_programacion: t.programming,
+                      herramientas: t.tools,
                       "Herramientas IA": "Herramientas IA",
                       "Metodologías": "Metodologías",
                       "Ofimática y hojas de cálculo": "Ofimática y hojas de cálculo",
@@ -256,10 +270,11 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
           </div>
 
           {/* Idiomas */}
-          <div className="mb-6">
+          <div className={`mb-6 ${sc("languages")}`}>
             <h2 className="text-[0.875em] font-bold mb-3 text-blue-300 uppercase tracking-wide flex items-center gap-2">
               <Languages className="w-4 h-4" />
-              Idiomas
+              {t.languages}
+              {toggle("languages")}
             </h2>
             <div className="space-y-2 text-[0.75em]">
               {data.idiomas.map((lang: any, index: number) => (
@@ -277,10 +292,11 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
         {/* Contenido principal */}
         <div className="w-2/3 p-6">
           {/* Perfil Profesional */}
-          <section className="mb-6">
+          <section className={`mb-6 ${sc("profile")}`}>
             <h2 className="text-[1.125em] font-bold text-gray-800 mb-3 flex items-center gap-2">
               <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
-              Perfil Profesional
+              {t.profile}
+              {toggle("profile")}
             </h2>
             {editable ? (
               <InlineEdit
@@ -314,7 +330,7 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
 
           {/* Carta de Presentación - Siempre visible para editar, oculta en PDF si está vacía */}
           <section 
-            className="mb-6 carta-presentacion-section print:break-before-page print:mt-6" 
+            className={`mb-6 carta-presentacion-section print:break-before-page print:mt-6 ${sc("coverLetter")}`} 
             style={{ 
               pageBreakBefore: 'always',
               marginTop: '1.5rem' // 6 * 0.25rem = 1.5rem to match other sections
@@ -323,7 +339,8 @@ const CVModern = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, ed
           >
             <h2 className="text-[1.125em] font-bold text-gray-800 mb-3 flex items-center gap-2">
               <div className="w-1 h-6" style={{ backgroundColor: 'var(--accent-color)' }}></div>
-              Carta Presentación
+              {t.coverLetter}
+              {toggle("coverLetter")}
             </h2>
             {editable ? (
               <InlineEdit

@@ -2,16 +2,37 @@
 export const pedroData = {
   "datos_personales": {
     "nombre": "Pedro Ortega Goitia",
-    "rol_profesional": "Senior Full Stack Developer",
+    "rol_profesional": "Senior Software Engineer – Full Stack | AI Agent Automations",
     "fecha_nacimiento": "05/21/1971",
     "ciudad": "Bilbao",
     "telefono": "620 527 022",
-    "email": "portegag2@gmail.com",
+    "email": "portegag2link@gmail.com",
     "linkedin": "https://www.linkedin.com/in/pedro-ortega-fullstack-senior/",
+    "website": "https://100-1.es",
     "foto": "fotoDNIPedroOrtegaCV-Palette.png"
   },
-  "perfil_profesional": "Computer Engineer with 25 years of experience in software development, analysis and refactoring, working both on large enterprise projects such as Iberdrola (SIC/DELTA), Banesto and the Basque Government, as well as on web platform start-ups with global needs, in Full Stack roles. I place strong emphasis on teamwork, building trust —both personal and in the code— through consistency, commitment and clear communication.\nLatest relevant training: Specialist in Automation and AI Agents, and completion of the 42 Urduliz intensive program (“piscina”).",
+  "perfil_profesional": "Computer Engineer with 25 years of experience in software development, analysis and refactoring, working both on large enterprise projects such as Iberdrola (SIC/DELTA), Banesto and the Basque Government, as well as on web platform start-ups with global needs, in Full Stack roles. I place strong emphasis on teamwork, building trust —both personal and in the code— through consistency, commitment and clear communication.\n  Over the last year I have steered my career towards AI-driven automations and agents, strengthening my Front-end skills and working with intensive learning methodologies such as the “piscina” at 42 Urduliz.\n  I have incorporated the practical use of AI tools for design and development, applying them to build real automation solutions.\n I also have teaching experience, having taught three university-level subjects at Academia Campus and given private lessons. It is an area that particularly interests me and in which I would like to keep growing professionally.",
+  "experiencia_docente": [
+    {
+      "titulo": "Lecturer",
+      "entidad": "Academia Campus",
+      "fecha": "2001",
+      "descripcion": "Taught three university-level subjects at a summer academy."
+    },
+    {
+      "titulo": "Private Tutor",
+      "entidad": "",
+      "fecha": "",
+      "descripcion": "Private support and reinforcement lessons."
+    }
+  ],
   "experiencia_laboral": [
+    {
+      "titulo": "Consultant / AI Agents & Automation Developer",
+      "entidad": "1•0•0~>1",
+      "fecha": "Oct 2025 – present",
+      "descripcion": "Development of AI- and agent-based automations applied to real business processes, focused on reliability and cutting operating time by more than 75%. This project's website: <a href='https://100-1.es' target='_blank'>100-1.es</a>"
+    },
     {
       "titulo": "Software Analyst / Programmer",
       "entidad": "Iberdrola - Accenture",
@@ -67,8 +88,10 @@ export const pedroData = {
     {
       "lenguaje_programacion": "PHP, MySQL, NATStar, HTML, JavaScript, React, TypeScript, Java, CSS",
       "herramientas": "Eclipse, Visual Studio Code, Git, Visual Studio, Cursor, WindSurf, n8n, Postman, Docker, XAMPP",
-      "Herramientas IA": "Perplexity, Grok, chatGPT, Gemini, Copilot, Claude, NotebookLM, Figma, Lovable, CapCut, Trello, Notion",
-      "Metodologías": "Agile, Scrum, Kanban"
+      "AI Tools": "Perplexity, Grok, chatGPT, Gemini, Copilot, Claude, NotebookLM, Figma, Lovable, CapCut, Trello, Notion...",
+      "Methodologies": "Agile, Scrum, Kanban",
+      "Office & spreadsheets": "Excel (formulas, charts and filters), Google Sheets.",
+      "Automations": "Google Apps Script."
     }
   ],
   "idiomas": [

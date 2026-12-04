@@ -2,14 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, FileText, Palette, LogIn, LogOut, Edit2 } from "lucide-react";
+import { Download, FileText, Palette, LogIn, LogOut, Edit2, Languages } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link } from "react-router-dom";
 import CVClassic from "./CVClassic";
 import CVModern from "./CVModern";
 import CVAts from "./CVAts";
-import { pedroData as samplePedroData } from "../data/sampleData";
-import { pedroData as ortegaPedroData } from "../data/dataPedroOrtega";
+import type { SectionKey } from "@/components/ui/section-toggle";
+import { getInitialData, getDocId, hasEnglish, type CVData, type CVLang } from "../data/cvDataRegistry";
 import { Slider } from "@/components/ui/slider";
 import { cvThemes } from "@/constants/themes";
 import ClassicToolbox from "./toolbox/ClassicToolbox";
@@ -169,47 +169,62 @@ const CVShowcase = () => {
   });
   const [zoom, setZoom] = useState(100);
   const cvContainerRef = useRef<HTMLDivElement>(null);
-  const [cvData, setCvData] = useState(samplePedroData);
+  const [cvData, setCvData] = useState<CVData>(() => getInitialData(null, "es"));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const originalCvDataRef = useRef<typeof samplePedroData | null>(null);
+  const originalCvDataRef = useRef<CVData | null>(null);
+  const [lang, setLang] = useState<CVLang>("es");
+  const [isDirty, setIsDirty] = useState(false);
+
+  // El selector de idioma solo aparece si existe el archivo data..._en.ts del usuario
+  const showLangToggle = isAuthenticated && hasEnglish(user);
+  const activeLang: CVLang = showLangToggle ? lang : "es";
   
   const db = getFirestore();
+
+  const handleToggleLang = () => {
+    if (isDirty && !window.confirm("Tienes cambios sin guardar. Si cambias de idioma se perderán. ¿Continuar?")) {
+      return;
+    }
+    setLang(activeLang === "es" ? "en" : "es");
+  };
   
   useEffect(() => {
     const fetchUserCV = async () => {
       if (isAuthenticated && user) {
-        const isPortegag2 = user?.email === "portegag2@gmail.com" || user?.nickname === "portegag2";
+        // Datos de archivo del idioma activo (castellano o inglés)
+        const fileData = getInitialData(user, activeLang);
          try {
-           const docId = `cvPalette-${user.sub}`;
+           // Un documento por idioma: el castellano conserva el id original
+           const docId = getDocId(user.sub, activeLang);
            const docRef = doc(db, "cvPalette", docId);
            const docSnap = await getDoc(docRef);
            if (docSnap.exists()) {
-            const userData = docSnap.data() as typeof samplePedroData;
+            const userData = docSnap.data() as CVData;
             setCvData(userData);
-            originalCvDataRef.current = userData;
+            originalCvDataRef.current = structuredClone(userData);
            } else {
-            // Load ortega data when portegag2 is logged in, otherwise sample data
-            const initialData = isPortegag2 ? ortegaPedroData : samplePedroData;
-            setCvData(initialData);
-            originalCvDataRef.current = initialData;
+            setCvData(fileData);
+            originalCvDataRef.current = structuredClone(fileData);
            }
          } catch (error) {
-          const initialData = user && (user.email === "portegag2@gmail.com" || user.nickname === "portegag2") ? ortegaPedroData : samplePedroData;
-          setCvData(initialData);
-          originalCvDataRef.current = initialData;
+          setCvData(fileData);
+          originalCvDataRef.current = structuredClone(fileData);
          } finally {
+           setIsDirty(false);
            setLoading(false);
          }
        } else {
-        setCvData(samplePedroData); // Default to sample data when not authenticated
-        originalCvDataRef.current = samplePedroData;
+        const sample = getInitialData(null, "es"); // Default to sample data when not authenticated
+        setCvData(sample);
+        originalCvDataRef.current = structuredClone(sample);
+        setIsDirty(false);
          setLoading(false);
        }
      };
      fetchUserCV();
      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [isAuthenticated, user]);
+   }, [isAuthenticated, user, activeLang]);
 
   const calculateOptimalZoom = () => {
     if (!cvContainerRef.current) return 100;
@@ -265,7 +280,8 @@ const CVShowcase = () => {
   ];
 
   const handleCVUpdate = (field: string, value: string) => {
-    const newData = { ...cvData };
+    // Copia profunda: así una edición nunca modifica el archivo de datos original ni el otro idioma
+    const newData = structuredClone(cvData);
     if (field.startsWith('datos_personales.')) {
       // Actualizar campos anidados de datos_personales
       const prop = field.split('.')[1];
@@ -281,20 +297,31 @@ const CVShowcase = () => {
       newData[field] = value;
     }
     setCvData(newData);
+    setIsDirty(true);
   };
 
   const handleDeleteExperience = (index: number) => {
     const newData = { ...cvData };
     newData.experiencia_laboral = newData.experiencia_laboral.filter((_, i) => i !== index);
     setCvData(newData);
+    setIsDirty(true);
+  };
+
+  // Oculta o muestra una sección entera; la lista se guarda con el resto del CV (por idioma)
+  const handleToggleSection = (key: SectionKey) => {
+    const hidden: string[] = Array.isArray(cvData.secciones_ocultas) ? cvData.secciones_ocultas : [];
+    const next = hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key];
+    setCvData({ ...cvData, secciones_ocultas: next });
+    setIsDirty(true);
   };
 
   const handleRestoreExperiences = () => {
     // Restore only the experiences section from the original user data
     if (originalCvDataRef.current) {
       const newData = { ...cvData };
-      newData.experiencia_laboral = [...originalCvDataRef.current.experiencia_laboral];
+      newData.experiencia_laboral = structuredClone(originalCvDataRef.current.experiencia_laboral);
       setCvData(newData);
+      setIsDirty(true);
     }
   };
 
@@ -309,10 +336,12 @@ const CVShowcase = () => {
   const handleSaveCV = async () => {
     if (!user) return;
     try {
-      const docId = `cvPalette-${user.sub}`;
+      // Se guarda en el documento del idioma activo
+      const docId = getDocId(user.sub, activeLang);
       const docRef = doc(db, "cvPalette", docId);
       await setDoc(docRef, cvData, { merge: true });
       setEditMode(false);
+      setIsDirty(false);
       // Puedes mostrar un toast de éxito aquí
       alert("CV guardado correctamente en el servidor.");
     } catch (error) {
@@ -442,13 +471,26 @@ const CVShowcase = () => {
                   ATS
                 </Button>
               </div>
-              <Button 
-                onClick={handleExportPDF} 
-                className="w-full flex items-center justify-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                PDF
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleExportPDF} 
+                  className="w-full flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  PDF
+                </Button>
+                {showLangToggle && (
+                  <Button
+                    variant="outline"
+                    onClick={handleToggleLang}
+                    className="flex items-center justify-center gap-1 px-3"
+                    title={activeLang === "es" ? "Switch to English" : "Cambiar a castellano"}
+                  >
+                    <Languages className="w-4 h-4" />
+                    {activeLang.toUpperCase()}
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -520,11 +562,12 @@ const CVShowcase = () => {
                 >
                   {selectedDesign === "ats" && (
                     <CVAts 
-                      data={cvData} 
+                      data={cvData} lang={activeLang} 
                       styles={atsStyles}
                       onUpdate={handleCVUpdate} 
                       onDeleteExperience={handleDeleteExperience}
                       onRestoreExperiences={handleRestoreExperiences}
+                      onToggleSection={handleToggleSection}
                       editable={editMode}
                       pageBreakIndex={pageBreakIndex}
                       onPageBreakIndexChange={setPageBreakIndex}
@@ -532,20 +575,22 @@ const CVShowcase = () => {
                   )}
                   {selectedDesign === "modern" && (
                     <CVModern 
-                      data={cvData}
+                      data={cvData} lang={activeLang}
                       onUpdate={handleCVUpdate} 
                       onDeleteExperience={handleDeleteExperience}
                       onRestoreExperiences={handleRestoreExperiences}
+                      onToggleSection={handleToggleSection}
                         editable={editMode}
                       styles={{ sectionOrder: modernStyles.sectionOrder }}
                     />
                   )}
                   {selectedDesign === "classic" && (
                     <CVClassic 
-                      data={cvData} 
+                      data={cvData} lang={activeLang} 
                       onUpdate={handleCVUpdate} 
                       onDeleteExperience={handleDeleteExperience}
                       onRestoreExperiences={handleRestoreExperiences}
+                      onToggleSection={handleToggleSection}
                         editable={editMode}
                       pageBreakIndex={pageBreakIndex}
                       onPageBreakIndexChange={setPageBreakIndex}
@@ -570,7 +615,7 @@ const CVShowcase = () => {
               >
                 {selectedDesign === "ats" && (
                   <CVAts 
-                    data={cvData} 
+                    data={cvData} lang={activeLang} 
                     styles={atsStyles}
                     editable={false}
                     pageBreakIndex={pageBreakIndex}
@@ -579,14 +624,14 @@ const CVShowcase = () => {
                 )}
                 {selectedDesign === "modern" && (
                   <CVModern 
-                    data={cvData}
+                    data={cvData} lang={activeLang}
                     editable={false}
                     styles={{ sectionOrder: modernStyles.sectionOrder }}
                   />
                 )}
                 {selectedDesign === "classic" && (
                   <CVClassic 
-                    data={cvData}
+                    data={cvData} lang={activeLang}
                     editable={false}
                     pageBreakIndex={pageBreakIndex}
                     onPageBreakIndexChange={setPageBreakIndex}

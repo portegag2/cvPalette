@@ -3,12 +3,17 @@ import { Mail, Phone, MapPin, User, EyeOff, RotateCcw, ChevronUp, ChevronDown } 
 import InlineEdit from "@/components/ui/inline-edit";
 import { useAuth0 } from "@auth0/auth0-react";
 import { getPhotoUrl } from "@/utils/photoImports";
+import { getLabels } from "@/constants/labels";
+import { SectionToggle, sectionClass, type SectionKey } from "@/components/ui/section-toggle";
+import type { CVLang } from "@/data/cvDataRegistry";
 
 interface CVAtsProps {
   data: any;
+  lang?: CVLang;
   onUpdate?: (field: string, value: string) => void;
   onDeleteExperience?: (index: number) => void;
   onRestoreExperiences?: () => void;
+  onToggleSection?: (key: SectionKey) => void;
   editable?: boolean;
   pageBreakIndex?: number;
   onPageBreakIndexChange?: (index: number) => void;
@@ -20,8 +25,13 @@ interface CVAtsProps {
   };
 }
 
-const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, editable, pageBreakIndex: propPageBreakIndex, onPageBreakIndexChange, styles = { font: 'arial', fontSize: 11, headingSize: 14.6, sectionOrder: "experience-first" } }: CVAtsProps) => {
+const CVAts = ({ data, lang = "es", onUpdate, onDeleteExperience, onRestoreExperiences, onToggleSection, editable, pageBreakIndex: propPageBreakIndex, onPageBreakIndexChange, styles = { font: 'arial', fontSize: 11, headingSize: 14.6, sectionOrder: "experience-first" } }: CVAtsProps) => {
   const { isAuthenticated } = useAuth0();
+  const t = getLabels(lang);
+  const sc = (key: SectionKey) => sectionClass(data, key, editable);
+  const toggle = (key: SectionKey) => (
+    <SectionToggle sectionKey={key} data={data} editable={editable} onToggle={onToggleSection} lang={lang} />
+  );
   const [localPageBreakIndex, setLocalPageBreakIndex] = useState(2); // Default: after third experience (index 2)
   
   // Use prop if provided, otherwise use local state
@@ -49,18 +59,18 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
   };
   
   const renderExperienceSection = () => (
-    <section className="mb-8">
+    <section className={`mb-8 ${sc("experience")}`}>
       <div className="flex justify-between items-center mb-4">
-        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold uppercase">Experiencia Laboral</h2>
+        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold uppercase">{t.experience}{toggle("experience")}</h2>
         {editable && onRestoreExperiences && (
           <button
             onClick={onRestoreExperiences}
             className="flex items-center gap-1 text-sm transition-colors hover:text-[var(--cv-primary)]"
             style={{ color: 'var(--cv-accent, #2563eb)' }}
-            title="Restaurar experiencias"
+            title={t.restoreExperiences}
           >
             <RotateCcw className="w-4 h-4" />
-            Restaurar experiencias
+            {t.restoreExperiences}
           </button>
         )}
       </div>
@@ -119,7 +129,7 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
                   >
                     <div className="flex items-center justify-center gap-2 text-blue-600 text-xs font-medium">
                       <ChevronUp className="w-4 h-4" />
-                      <span>Mover arriba</span>
+                      <span>{t.movePageBreakUp}</span>
                     </div>
                   </div>
                 )}
@@ -133,7 +143,7 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
                   >
                     <div className="flex items-center justify-center gap-2 text-blue-600 text-xs font-medium">
                       <ChevronDown className="w-4 h-4" />
-                      <span>Mover abajo</span>
+                      <span>{t.movePageBreakDown}</span>
                     </div>
                   </div>
                 )}
@@ -146,8 +156,8 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
   );
 
   const renderEducationSection = () => (
-    <section className="mb-8">
-      <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Formación</h2>
+    <section className={`mb-8 ${sc("education")}`}>
+      <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.education}{toggle("education")}</h2>
       <div className="space-y-4">
         {data.formacion.map((edu: any, index: number) => (
           <div key={index} className="border-b pb-2">
@@ -188,8 +198,8 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
   );
 
   const renderTeachingSection = () => (
-    <section className="mb-8">
-      <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Experiencia Docente</h2>
+    <section className={`mb-8 ${sc("teaching")}`}>
+      <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.teaching}{toggle("teaching")}</h2>
       <div className="space-y-6">
         {(data.experiencia_docente || []).map((exp: any, index: number) => (
           <div key={index} className="relative border-b pb-2">
@@ -280,7 +290,7 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
             )}
           </h1>
           {editable && (
-            <span className="text-xs text-gray-400">Fecha de nacimiento: <InlineEdit value={data.datos_personales.fecha_nacimiento} onSave={value => onUpdate?.('datos_personales.fecha_nacimiento', value)} className="inline-block" textClassName="text-xs text-gray-500" /></span>
+            <span className="text-xs text-gray-400">{t.birthDate}: <InlineEdit value={data.datos_personales.fecha_nacimiento} onSave={value => onUpdate?.('datos_personales.fecha_nacimiento', value)} className="inline-block" textClassName="text-xs text-gray-500" /></span>
           )}
         </div>
         <p className="text-lg mb-4">
@@ -324,8 +334,8 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
       </header>
 
       {/* Resumen Profesional */}
-      <section className="mb-8">
-        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Resumen Profesional</h2>
+      <section className={`mb-8 ${sc("profile")}`}>
+        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.summary}{toggle("profile")}</h2>
         {editable ? (
           <InlineEdit
             value={data.perfil_profesional}
@@ -357,14 +367,14 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
       )}
 
       {/* Habilidades Técnicas */}
-      <section className="mb-8">
-        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Habilidades Técnicas</h2>
+      <section className={`mb-8 ${sc("skills")}`}>
+        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.skills}{toggle("skills")}</h2>
         {data.habilidades_tecnicas.map((skill: any, index: number) => (
           <div key={index} className="space-y-2">
-            <p><strong>Lenguajes de Programación:</strong> {editable ? (
+            <p><strong>{t.programmingLanguages}:</strong> {editable ? (
               <InlineEdit value={skill.lenguaje_programacion} onSave={value => onUpdate?.(`habilidades_tecnicas[${index}].lenguaje_programacion`, value)} className="inline-block" textClassName="" />
             ) : skill.lenguaje_programacion}</p>
-            <p><strong>Herramientas:</strong> {editable ? (
+            <p><strong>{t.tools}:</strong> {editable ? (
               <InlineEdit value={skill.herramientas} onSave={value => onUpdate?.(`habilidades_tecnicas[${index}].herramientas`, value)} className="inline-block" textClassName="" />
             ) : skill.herramientas}</p>
             {Object.entries(skill).map(([key, value]) => {
@@ -377,8 +387,8 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
       </section>
 
       {/* Idiomas */}
-      <section className="mb-8">
-        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Idiomas</h2>
+      <section className={`mb-8 ${sc("languages")}`}>
+        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.languages}{toggle("languages")}</h2>
         {data.idiomas.map((lang: any, index: number) => (
           <div key={index}>
             <p>
@@ -393,8 +403,8 @@ const CVAts = ({ data, onUpdate, onDeleteExperience, onRestoreExperiences, edita
       </section>
 
       {/* Carta de Presentación - Siempre visible para editar, oculta en PDF si está vacía */}
-      <section className="mb-8 carta-presentacion-section" data-has-content={(data.carta_presentacion && data.carta_presentacion.trim() !== "") ? 'true' : 'false'}>
-        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">Carta Presentación</h2>
+      <section className={`mb-8 carta-presentacion-section ${sc("coverLetter")}`} data-has-content={(data.carta_presentacion && data.carta_presentacion.trim() !== "") ? 'true' : 'false'}>
+        <h2 style={{ fontSize: `${styles.headingSize}pt` }} className="font-bold mb-4 uppercase">{t.coverLetter}{toggle("coverLetter")}</h2>
         {editable ? (
           <InlineEdit
             value={data.carta_presentacion || ""}
